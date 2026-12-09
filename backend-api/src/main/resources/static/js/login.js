@@ -29,10 +29,15 @@ loginForm.addEventListener("submit", async (event) => {
 
     try {
         // 200 -> the user (no password). 401 wrong details, 403 banned: both throw ApiError.
+        // The server also started a session, so the API now knows who is calling.
         const user = await ToolPool.post("/users/login", { email, password });
         ToolPool.setCurrentUser(user);
-        ToolPool.showMessage(loginMessage, "Welcome back, " + user.name + "! Taking you home...", "success");
-        setTimeout(() => { window.location.href = "index.html"; }, 800);
+
+        // Admins land on their dashboard; everyone else goes home.
+        const isAdmin = user.role === "ADMIN";
+        ToolPool.showMessage(loginMessage, "Welcome back, " + user.name + "! Taking you "
+            + (isAdmin ? "to the admin dashboard..." : "home..."), "success");
+        setTimeout(() => { window.location.href = isAdmin ? "admin.html" : "index.html"; }, 800);
     } catch (error) {
         // Shows the API's own message, e.g. "Invalid email or password." or
         // "This account has been banned."

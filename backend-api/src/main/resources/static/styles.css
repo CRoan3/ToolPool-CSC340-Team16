@@ -864,6 +864,8 @@ LISTINGS
     color: #23406e;
 }
 
-.message[hidden] {
-    display: none;
+/* Anything with the hidden attribute stays hidden, even if its class sets display
+   (e.g. .admin-stats uses display: flex, which would otherwise override hidden). */
+[hidden] {
+    display: none !important;
 }

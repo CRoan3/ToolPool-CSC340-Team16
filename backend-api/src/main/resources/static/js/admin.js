@@ -2,6 +2,8 @@
 //   Story 6: see reported users      -> GET /api/reports, PUT /api/reports/{id}
 //   Story 1: remove suspicious users -> PUT /api/users/{id}/status, DELETE /api/users/{id}
 // Stats come from GET /api/users, GET /api/tools, and GET /api/reports. No hardcoded data.
+// Admin accounts only: the page checks GET /api/users/me first, and the API itself
+// answers 401 (not logged in) or 403 (not an admin) to every admin request.
 
 const adminMessage = document.getElementById("admin-message");
 const reportFilter = document.getElementById("report-filter");
@@ -37,10 +39,45 @@ async function loadDashboard() {
         renderReportedUsers();
         renderAllUsers();
     } catch (error) {
+        if (error.status === 401 || error.status === 403) {
+            // Session ended or no longer an admin (e.g. logged out in another tab).
+            showAdminsOnly();
+            return;
+        }
         ToolPool.showMessage(adminMessage, "Couldn't load the dashboard: " + error.message, "error");
         reportedUsersBody.innerHTML = '<tr><td colspan="5">Reports unavailable.</td></tr>';
         allUsersBody.innerHTML = '<tr><td colspan="6">Users unavailable.</td></tr>';
     }
+}
+
+// ----- Admins only -----
+
+// Hides the dashboard and explains why. The API also refuses admin requests (401/403),
+// so hiding the page is for the user's sake, not the only protection.
+function showAdminsOnly() {
+    document.querySelectorAll(".admin-stats, .reported-users").forEach(section => {
+        section.hidden = true;
+    });
+    adminMessage.className = "message error";
+    adminMessage.hidden = false;
+    adminMessage.innerHTML = ToolPool.getCurrentUser()
+        ? 'The admin dashboard is for admin accounts only. <a href="index.html">Go home</a>'
+        : 'Admins only. <a href="login.html">Log in</a> with an admin account to continue.';
+}
+
+// Checks with the server who is logged in before loading anything.
+async function startAdminPage() {
+    // Nobody saved as logged in: no need to ask the server.
+    if (!ToolPool.getCurrentUser()) {
+        showAdminsOnly();
+        return;
+    }
+    const user = await ToolPool.syncCurrentUser();
+    if (!user || user.role !== "ADMIN") {
+        showAdminsOnly();
+        return;
+    }
+    await loadDashboard();
 }
 
 // ----- Drawing the tables -----
@@ -104,13 +141,20 @@ function renderAllUsers() {
             <td>${ToolPool.escapeHtml(user.name)}</td>
             <td>${ToolPool.escapeHtml(user.email)}</td>
             <td>${ToolPool.escapeHtml(user.location || "—")}</td>
-            <td>${statusLabel(user)}</td>
-            <td>
-                ${banButton(user)}
-                <button class="remove-button" data-action="remove" data-user-id="${user.id}">Remove</button>
-            </td>
+            <td>${statusLabel(user)}${user.role === "ADMIN" ? " (admin)" : ""}</td>
+            <td>${actionButtons(user)}</td>
         </tr>
     `).join("");
+}
+
+// Ban/Unban and Remove, except on the admin's own row (the API refuses those anyway).
+function actionButtons(user) {
+    const me = ToolPool.getCurrentUser();
+    if (me && user.id === me.id) {
+        return "<em>You</em>";
+    }
+    return `${banButton(user)}
+            <button class="remove-button" data-action="remove" data-user-id="${user.id}">Remove</button>`;
 }
 
 // "Active" / "Banned", or "Removed" if the user no longer exists.
@@ -208,4 +252,4 @@ reportedUsersBody.addEventListener("click", handleTableClick);
 allUsersBody.addEventListener("click", handleTableClick);
 reportFilter.addEventListener("change", renderReportedUsers);
 
-loadDashboard();
+startAdminPage();
