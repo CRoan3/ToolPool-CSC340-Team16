@@ -67,7 +67,10 @@ const ToolPool = {
         }
     },
 
-    // ----- Logged-in user (no real sessions yet: this only remembers who signed in) -----
+    // ----- Logged-in user -----
+    // The server keeps the real login in an HTTP session (cookie sent automatically by fetch).
+    // localStorage keeps a copy of id, name, and role so pages can show the nav right away
+    // and send ownerId / renterId / reviewerId. syncCurrentUser() keeps the copy honest.
 
     getCurrentUser() {
         try {
@@ -77,13 +80,45 @@ const ToolPool = {
         }
     },
 
-    // Saves just what other pages need: the id (ownerId / renterId / reviewerId) and a display name.
+    // Saves just what other pages need: the id, a display name, and the role (USER or ADMIN).
     setCurrentUser(user) {
-        localStorage.setItem("toolpoolUser", JSON.stringify({ id: user.id, name: user.name }));
+        localStorage.setItem("toolpoolUser",
+            JSON.stringify({ id: user.id, name: user.name, role: user.role }));
     },
 
     clearCurrentUser() {
         localStorage.removeItem("toolpoolUser");
+    },
+
+    isAdmin() {
+        const user = ToolPool.getCurrentUser();
+        return user !== null && user.role === "ADMIN";
+    },
+
+    // Asks the server who is really logged in (GET /api/users/me) and updates the saved copy.
+    // Returns the user, or null if the session ended (logged out, server restarted, or banned).
+    async syncCurrentUser() {
+        try {
+            const user = await ToolPool.get("/users/me");
+            ToolPool.setCurrentUser(user);
+            return user;
+        } catch (error) {
+            if (error.status === 401 || error.status === 403) {
+                ToolPool.clearCurrentUser();
+                return null;
+            }
+            // Server unreachable: keep the saved copy rather than logging the user out.
+            return ToolPool.getCurrentUser();
+        }
+    },
+
+    // Ends the server session (POST /api/users/logout), then forgets the saved user.
+    async logOut() {
+        try {
+            await ToolPool.post("/users/logout");
+        } finally {
+            ToolPool.clearCurrentUser();
+        }
     },
 
     // ----- Page helpers -----
@@ -115,17 +150,65 @@ const ToolPool = {
         return "$" + Number(amount ?? 0).toFixed(2);
     },
 
-    // Replaces the nav's "Login / Sign Up" link with "Hi, Name · Log Out" when someone is logged in.
-    updateNav() {
-        const authLink = document.getElementById("auth-link");
+    // Updates the nav for whoever is logged in:
+    //   - "Login / Sign Up" becomes "Log Out (Name)", which ends the server session
+    //   - a "My Profile" link appears for logged-in users
+    //   - the Admin link is only shown to admins
+    renderNav() {
         const user = ToolPool.getCurrentUser();
-        if (!authLink || !user) {
+
+        const adminLink = document.querySelector('nav a[href="admin.html"]');
+        if (adminLink) {
+            adminLink.hidden = !ToolPool.isAdmin();
+        }
+
+        const authLink = document.getElementById("auth-link");
+        if (!authLink) {
             return;
         }
-        authLink.textContent = "Log Out (" + user.name + ")";
-        authLink.href = "index.html";
-        authLink.addEventListener("click", () => ToolPool.clearCurrentUser());
+
+        // Added here (not in each page's HTML) so every page gets it automatically.
+        let profileLink = document.getElementById("profile-link");
+        if (!profileLink) {
+            profileLink = document.createElement("a");
+            profileLink.id = "profile-link";
+            profileLink.href = "profile.html";
+            profileLink.textContent = "My Profile";
+            authLink.before(profileLink);
+        }
+        profileLink.hidden = !user;
+
+        if (user) {
+            authLink.textContent = "Log Out (" + user.name + ")";
+            authLink.href = "index.html";
+        } else {
+            authLink.textContent = "Login / Sign Up";
+            authLink.href = "login.html";
+        }
+    },
+
+    // Runs on every page: draw the nav from the saved user right away (no flicker),
+    // then check with the server and redraw if the session has changed.
+    async initNav() {
+        const authLink = document.getElementById("auth-link");
+        if (authLink) {
+            authLink.addEventListener("click", async (event) => {
+                if (!ToolPool.getCurrentUser()) {
+                    return; // logged out: it's a normal link to login.html
+                }
+                event.preventDefault();
+                await ToolPool.logOut();
+                window.location.href = "index.html";
+            });
+        }
+        ToolPool.renderNav();
+        // Only ask the server when someone is saved as logged in, so logged-out visitors
+        // don't trigger a 401 on every page load.
+        if (ToolPool.getCurrentUser()) {
+            await ToolPool.syncCurrentUser();
+            ToolPool.renderNav();
+        }
     }
 };
 
-document.addEventListener("DOMContentLoaded", ToolPool.updateNav);
+document.addEventListener("DOMContentLoaded", ToolPool.initNav);

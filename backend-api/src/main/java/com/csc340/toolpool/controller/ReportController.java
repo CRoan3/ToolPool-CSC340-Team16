@@ -3,7 +3,9 @@ package com.csc340.toolpool.controller;
 import com.csc340.toolpool.dto.ReportRequest;
 import com.csc340.toolpool.dto.ReportResponse;
 import com.csc340.toolpool.dto.ReportStatusUpdateRequest;
+import com.csc340.toolpool.service.AuthService;
 import com.csc340.toolpool.service.ReportService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,9 +27,11 @@ import java.util.List;
 public class ReportController {
 
     private final ReportService reportService;
+    private final AuthService authService;
 
-    public ReportController(ReportService reportService) {
+    public ReportController(ReportService reportService, AuthService authService) {
         this.reportService = reportService;
+        this.authService = authService;
     }
 
     // POST /api/users/{id}/reports -> 201, 400 if reason blank or self-report, 404 if a user is missing.
@@ -38,16 +42,21 @@ public class ReportController {
         return ResponseEntity.created(URI.create("/api/reports/" + report.id())).body(report);
     }
 
+    // ----- Admin only: 401 if not logged in, 403 if not an ADMIN -----
+
     // GET /api/reports -> 200. Optional ?status=OPEN or ?status=RESOLVED (400 if anything else).
     @GetMapping("/reports")
-    public List<ReportResponse> listReports(@RequestParam(required = false) String status) {
+    public List<ReportResponse> listReports(@RequestParam(required = false) String status,
+            HttpServletRequest httpRequest) {
+        authService.requireAdmin(httpRequest);
         return reportService.listReports(status);
     }
 
     // PUT /api/reports/{id} -> 200, 400 if invalid status, 404 if missing.
     @PutMapping("/reports/{id}")
     public ReportResponse updateStatus(@PathVariable Long id,
-            @Valid @RequestBody ReportStatusUpdateRequest request) {
+            @Valid @RequestBody ReportStatusUpdateRequest request, HttpServletRequest httpRequest) {
+        authService.requireAdmin(httpRequest);
         return reportService.updateStatus(id, request);
     }
 }

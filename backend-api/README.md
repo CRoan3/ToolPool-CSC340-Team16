@@ -32,27 +32,56 @@ JSON request bodies are validated. Errors return a JSON body with a message:
 | Code              | Meaning                                                              |
 | ----------------- | -------------------------------------------------------------------- |
 | `400 Bad Request` | Invalid input (missing/blank required field, bad email, etc.)        |
-| `401 Unauthorized`| Wrong email or password when logging in                              |
-| `403 Forbidden`   | The action isn't allowed (e.g. a banned account logging in)          |
+| `401 Unauthorized`| Not logged in, or wrong email or password when logging in            |
+| `403 Forbidden`   | Logged in, but not allowed (not an admin, someone else's profile, banned account) |
 | `404 Not Found`   | The id in the path does not exist                                    |
 | `409 Conflict`    | Duplicate record (e.g. email already in use) or invalid state change |
 
 Objects are linked by id in request bodies (for example `"ownerId": 1`), not by nested objects.
 
-Authentication is not implemented yet: ids in paths and request bodies (such as `ownerId` or
-`reviewerId`) are not proof of identity.
+## Authentication and admin access
+
+Logging in (or signing up) starts an **HTTP session** on the server. The session holds only the
+user's id, and the browser sends its cookie (`JSESSIONID`) automatically with every request from
+our pages, so the API knows who is calling. `POST /api/users/logout` ends the session.
+`AuthService` checks the session:
+
+| Endpoints | Who can call them |
+| --------- | ----------------- |
+| `GET /api/users`, `PUT /api/users/{id}/status`, `DELETE /api/users/{id}`, `GET /api/reports`, `PUT /api/reports/{id}` | **Admins only**: `401` if not logged in, `403` if not an `ADMIN` |
+| `PUT /api/users/{id}` | **That user only**: `401` if not logged in, `403` for someone else's profile |
+| `GET /api/users/me` | Any logged-in user (`401` otherwise) |
+| Everything else | Anyone |
+
+The role is checked on the server for every request, so editing the browser's saved user
+(`localStorage`) can't grant admin access. Banning a user also ends their session at their next
+request. An admin can't ban or remove their own account (`400`).
+
+**Creating an admin account:** sign up normally, then promote that user once in Neon's SQL Editor
+(on each database branch you use), and log in again:
+
+```sql
+UPDATE users SET role = 'ADMIN' WHERE email = 'your-admin-email@example.com';
+```
+
+**Limitations:** sessions are kept in server memory, so restarting the app logs everyone out.
+Passwords are stored in plain text, and other endpoints (tools, rentals, reviews) still trust the
+`ownerId` / `renterId` / `reviewerId` in the request body. Next steps: hash passwords with BCrypt and
+move to Spring Security.
 
 ## Users
 
 | Method | Path              | Purpose                                              | Response code | Error codes     | User story                                             | Implemented by   |
 | ------ | ----------------- | ---------------------------------------------------- | ------------- | --------------- | ------------------------------------------------------ | ---------------- |
 | `POST` | `/api/users`      | Create an account                                    | `201 Created` | `400, 409`      | [US-1](../docs/Requirements%20-%20ToolPool.md#L55)     | Christopher Roan |
-| `POST` | `/api/users/login` | Log in with email and password                      | `200 OK`      | `400, 401, 403` | [US-1](../docs/Requirements%20-%20ToolPool.md#L55)     | Christopher Roan |
+| `POST` | `/api/users/login` | Log in with email and password; starts a session    | `200 OK`      | `400, 401, 403` | [US-1](../docs/Requirements%20-%20ToolPool.md#L55)     | Christopher Roan |
+| `POST` | `/api/users/logout` | Log out; ends the session                          | `204 No Content` | —            | [US-1](../docs/Requirements%20-%20ToolPool.md#L55)     | Christopher Roan |
+| `GET`  | `/api/users/me`   | The logged-in user                                   | `200 OK`      | `401, 403`      | [US-1](../docs/Requirements%20-%20ToolPool.md#L55)     | Christopher Roan |
 | `GET`  | `/api/users/{id}` | View a user's profile                                | `200 OK`      | `404`           | [Story 7](../docs/Requirements%20-%20ToolPool.md#L111) | Christopher Roan |
-| `PUT`  | `/api/users/{id}` | Edit a user's profile (name, email, phone, location) | `200 OK`      | `400, 404, 409` | [Story 7](../docs/Requirements%20-%20ToolPool.md#L111) | Christopher Roan |
-| `GET`    | `/api/users`             | Admin: list all users (optional `?accountStatus=ACTIVE` or `BANNED`) | `200 OK`         | `400`           | [Story 1](../docs/Requirements%20-%20ToolPool.md#L99) | Christopher Roan |
-| `PUT`    | `/api/users/{id}/status` | Admin: ban or unban a user                                           | `200 OK`         | `400, 404`      | [Story 1](../docs/Requirements%20-%20ToolPool.md#L99) | Christopher Roan |
-| `DELETE` | `/api/users/{id}`        | Admin: permanently remove a user                                     | `204 No Content` | `404, 409`      | [Story 1](../docs/Requirements%20-%20ToolPool.md#L99) | Christopher Roan |
+| `PUT`  | `/api/users/{id}` | Edit **your own** profile (name, email, phone, location) | `200 OK`  | `400, 401, 403, 404, 409` | [Story 7](../docs/Requirements%20-%20ToolPool.md#L111) | Christopher Roan |
+| `GET`    | `/api/users`             | Admin: list all users (optional `?accountStatus=ACTIVE` or `BANNED`) | `200 OK`         | `400, 401, 403`      | [Story 1](../docs/Requirements%20-%20ToolPool.md#L99) | Christopher Roan |
+| `PUT`    | `/api/users/{id}/status` | Admin: ban or unban a user                                           | `200 OK`         | `400, 401, 403, 404` | [Story 1](../docs/Requirements%20-%20ToolPool.md#L99) | Christopher Roan |
+| `DELETE` | `/api/users/{id}`        | Admin: permanently remove a user                                     | `204 No Content` | `400, 401, 403, 404, 409` | [Story 1](../docs/Requirements%20-%20ToolPool.md#L99) | Christopher Roan |
 
 New users are always created with `role` = `USER` and `accountStatus` = `ACTIVE`; these fields
 cannot be set in the request. Passwords are accepted on registration and never included in responses.
@@ -114,8 +143,8 @@ Content-Type: application/json
 The email works as a username: it's matched (ignoring case), never verified. Response `200 OK` with the
 user (same shape as above, no password). A wrong email or password returns `401` with the same message
 either way (`"Invalid email or password."`), so the login form never reveals which emails have accounts.
-A banned account returns `403` (`"This account has been banned."`). The web pages keep the logged-in
-user's id and name in the browser (`localStorage`); there are no server sessions yet.
+A banned account returns `403` (`"This account has been banned."`). A successful login starts a
+session (see [Authentication and admin access](#authentication-and-admin-access)).
 
 ### Example: Edit a user's profile
 
@@ -131,7 +160,9 @@ Content-Type: application/json
 }
 ```
 
-`name` and `email` are required, with the same rules as registration. Response `200 OK` with the updated user.
+You must be logged in as user 1 (`403` "You can only edit your own profile." otherwise). `name` and
+`email` are required, with the same rules as registration. PUT replaces all four fields, so leaving
+out `phoneNumber` or `location` clears it. Response `200 OK` with the updated user.
 
 ### Example: Ban a user (admin)
 
@@ -155,8 +186,8 @@ Response `200 OK` with the updated user (`"accountStatus": "BANNED"`).
 | Method | Path                      | Purpose                                                                   | Response code | Error codes | User story                                             | Implemented by   |
 | ------ | ------------------------- | ------------------------------------------------------------------------- | ------------- | ----------- | ------------------------------------------------------ | ---------------- |
 | `POST` | `/api/users/{id}/reports` | Report user `{id}` for suspicious behavior                                | `201 Created` | `400, 404`  | [Story 6](../docs/Requirements%20-%20ToolPool.md#L109) | Christopher Roan |
-| `GET`  | `/api/reports`            | Admin: list reports, newest first (optional `?status=OPEN` or `RESOLVED`) | `200 OK`      | `400`       | [Story 6](../docs/Requirements%20-%20ToolPool.md#L109) | Christopher Roan |
-| `PUT`  | `/api/reports/{id}`       | Admin: mark a report `OPEN` or `RESOLVED`                                 | `200 OK`      | `400, 404`  | [Story 6](../docs/Requirements%20-%20ToolPool.md#L109) | Christopher Roan |
+| `GET`  | `/api/reports`            | Admin: list reports, newest first (optional `?status=OPEN` or `RESOLVED`) | `200 OK`      | `400, 401, 403` | [Story 6](../docs/Requirements%20-%20ToolPool.md#L109) | Christopher Roan |
+| `PUT`  | `/api/reports/{id}`       | Admin: mark a report `OPEN` or `RESOLVED`                                 | `200 OK`      | `400, 401, 403, 404` | [Story 6](../docs/Requirements%20-%20ToolPool.md#L109) | Christopher Roan |
 
 A report links two users: the **reporter** (who filed it) and the **reported user** (`{id}` in the path).
 New reports always start with `status` = `OPEN`, and `reportDate` is set by the server. A user cannot
@@ -390,13 +421,14 @@ src/main/resources/static/
   index.html        home page (http://localhost:8080/)
   signup.html       create an account
   login.html        log in
-  admin.html        admin dashboard
+  admin.html        admin dashboard (admin accounts only)
+  profile.html      view a profile (?id=3), or your own; edit your own
   listings.html, tool-details.html, loginform.html   tool pages
   styles.css        shared styles (including .message boxes for errors and success)
   images/
   js/
     api.js          shared helper loaded by every page
-    signup.js, login.js, admin.js   one script per page
+    signup.js, login.js, admin.js, profile.js   one script per page
 ```
 
 ## Pages and user stories
@@ -407,6 +439,8 @@ src/main/resources/static/
 | `login.html` | [US-1](../docs/Requirements%20-%20ToolPool.md#L55): log in to an account | #59 | `POST /api/users/login` | Christopher Roan |
 | `admin.html` | [Story 6](../docs/Requirements%20-%20ToolPool.md#L109): see reported users | #61 | `GET /api/reports`, `PUT /api/reports/{id}`, `GET /api/users`, `GET /api/tools` | Christopher Roan |
 | `admin.html` | [Story 1](../docs/Requirements%20-%20ToolPool.md#L99): ban or remove suspicious users | #62 | `PUT /api/users/{id}/status`, `DELETE /api/users/{id}` | Christopher Roan |
+| `admin.html` | Admin accounts only (shows "Admins only" to everyone else) | admin access | `GET /api/users/me` | Christopher Roan |
+| `profile.html` | [Story 7](../docs/Requirements%20-%20ToolPool.md#L111): view a profile, edit your own | #65 | `GET /api/users/{id}`, `PUT /api/users/{id}` | Christopher Roan |
 <!-- Tool pages (listings, tool details, post a tool): add rows here when they're connected. -->
 
 ## How the pages work
@@ -416,7 +450,8 @@ src/main/resources/static/
 | Helper | What it does |
 | ------ | ------------ |
 | `ToolPool.get/post/put/patch/del(path, body)` | Calls `/api{path}` with `fetch()` and returns the JSON. Any status other than 2xx throws an `ApiError` with the status and the API's own `{ "error": "..." }` message. If the server can't be reached, the message says so. |
-| `ToolPool.getCurrentUser()`, `setCurrentUser(user)`, `clearCurrentUser()` | Remembers the logged-in user's `id` and `name` in `localStorage`, so pages can send it as `ownerId`, `renterId`, or `reviewerId`. |
+| `ToolPool.getCurrentUser()`, `setCurrentUser(user)`, `clearCurrentUser()`, `isAdmin()` | Keeps a copy of the logged-in user's `id`, `name`, and `role` in `localStorage`, so pages can show the right nav and send `ownerId`, `renterId`, or `reviewerId`. |
+| `ToolPool.syncCurrentUser()`, `logOut()` | Checks the server session (`GET /api/users/me`) and updates the copy; ends the session (`POST /api/users/logout`). |
 | `ToolPool.showMessage(element, text, type)` | Shows an `error`, `success`, or `info` message box on the page. |
 | `ToolPool.escapeHtml(text)` | Escapes API text before it goes into `innerHTML`, so a name like `<script>` displays as text instead of running. |
 | `ToolPool.formatMoney(amount)` | `25` → `$25.00` |
@@ -426,10 +461,12 @@ simple things first (empty fields, passwords that don't match), then show the AP
 anything it rejects, for example `409` "An account with that email already exists." or `403`
 "This account has been banned."
 
-**Login.** Logging in or signing up saves the user in the browser, and the nav changes from
-"Login / Sign Up" to "Log Out (Name)". There are no server sessions yet, so this only identifies
-the user to the other pages; it isn't real authentication, and `admin.html` isn't restricted to
-admins yet.
+**Login and the nav.** Logging in or signing up starts a server session and saves a copy of the user
+in the browser. `api.js` updates every page's nav: "Login / Sign Up" becomes "Log Out (Name)", a
+"My Profile" link appears, and the Admin link is shown only to admins. When someone is saved as
+logged in, each page also checks `GET /api/users/me`, so an ended session (logout, server restart, or
+a ban) is noticed right away. `admin.html` shows "Admins only" to everyone else, and the API refuses
+their admin requests too (see [Authentication and admin access](#authentication-and-admin-access)).
 
 **Data always comes from the database.** After every admin action (ban, unban, resolve, remove) the
 dashboard reloads its data from the API, so what's on screen is what's saved in Neon and stays the
@@ -442,12 +479,16 @@ Requires JDK 25. Set your **Neon dev branch** connection string in the same term
 
 ```powershell
 $env:SPRING_DATASOURCE_URL="jdbc:postgresql://..."
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd clean spring-boot:run
 ```
 
 Then open **http://localhost:8080** in your browser. Always open the pages through the running app,
 not by double-clicking the HTML files or using Live Server, or the browser blocks the API calls.
 If port 8080 is already in use, run `$env:PORT="8081"` first and use http://localhost:8081.
+
+Use `clean` after editing Java files. VS Code's Java extension can recompile classes without
+parameter names; Spring then can't match `@RequestParam` / `@PathVariable` arguments and answers
+`500` ("Ensure that the compiler uses the '-parameters' flag"). `clean` makes Maven rebuild everything.
 
 # Deployment (Render)
 
