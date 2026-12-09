@@ -79,6 +79,15 @@ public class ReviewService {
                 .toList();
     }
 
+    // All reviews left on any rental of one tool, newest first.
+    @Transactional(readOnly = true)
+    public List<ReviewResponse> getReviewsByTool(Long toolId) {
+        return reviewRepository.findByRentalToolIdOrderByIdDesc(toolId)
+                .stream()
+                .map(ReviewResponse::from)
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public List<ReviewResponse> getReviewsByReviewer(Long reviewerId) {
         if (!userRepository.existsById(reviewerId)) {

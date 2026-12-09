@@ -39,6 +39,11 @@ public class ReviewController {
         return reviewService.getReviewsByRental(rentalId);
     }
 
+    @GetMapping("/tool/{toolId}")
+    public List<ReviewResponse> getReviewsByTool(@PathVariable Long toolId) {
+        return reviewService.getReviewsByTool(toolId);
+    }
+
     @GetMapping("/reviewer/{reviewerId}")
     public List<ReviewResponse> getReviewsByReviewer(
             @PathVariable Long reviewerId) {

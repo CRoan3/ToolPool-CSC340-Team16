@@ -28,6 +28,7 @@
             <a href="admin.html">Admin</a>
             <a href="login.html" id="auth-link">Login / Sign Up</a>
             <a href="my-tools.html">My Tools</a>
+            <a href="my-rentals.html">My Rentals</a>
             
         </nav>
 
@@ -50,145 +51,34 @@
             </p>
 
 
-            <form onsubmit="submitListing(event)">
+            <div id="post-message" class="message" hidden></div>
 
+            <form id="post-form" novalidate>
 
-                <!-- NAME -->
+                <label for="tool-name">Tool Name</label>
+                <input type="text" id="tool-name" maxlength="100"
+                    placeholder="Example: Power Drill" required>
 
-                <label for="owner-name">
-                    Your Name
-                </label>
-
-                <input
-                    type="text"
-                    id="owner-name"
-                    placeholder="Enter your name"
-                    required
-                >
-
-
-                <!-- TOOL NAME -->
-
-                <label for="tool-name">
-                    Tool Name
-                </label>
-
-                <input
-                    type="text"
-                    id="tool-name"
-                    placeholder="Example: Power Drill"
-                    required
-                >
-
-
-                <!-- TOOL TYPE -->
-
-                <label for="tool-type">
-                    Type of Tool
-                </label>
-
-                <select
-                    id="tool-type"
-                    required
-                >
-
-                    <option value="">
-                        Select a tool type
-                    </option>
-
-                    <option value="Power Tool">
-                        Power Tool
-                    </option>
-
-                    <option value="Hand Tool">
-                        Hand Tool
-                    </option>
-
-                    <option value="Outdoor Equipment">
-                        Outdoor Equipment
-                    </option>
-
-                    <option value="Construction Equipment">
-                        Construction Equipment
-                    </option>
-
-                    <option value="Other">
-                        Other
-                    </option>
-
+                <label for="tool-type">Type of Tool</label>
+                <select id="tool-type" required>
+                    <option value="">Select a tool type</option>
+                    <option value="Power Tool">Power Tool</option>
+                    <option value="Hand Tool">Hand Tool</option>
+                    <option value="Outdoor Equipment">Outdoor Equipment</option>
+                    <option value="Construction Equipment">Construction Equipment</option>
+                    <option value="Other">Other</option>
                 </select>
 
+                <label for="description">Short Description</label>
+                <textarea id="description" placeholder="Describe your tool..." required></textarea>
 
-                <!-- DESCRIPTION -->
+                <label for="daily-price">Daily Price ($)</label>
+                <input type="number" id="daily-price" min="0.01" step="0.01" required>
 
-                <label for="description">
-                    Short Description
-                </label>
+                <label for="deposit">Deposit ($)</label>
+                <input type="number" id="deposit" min="0" step="0.01" value="0">
 
-                <textarea
-                    id="description"
-                    placeholder="Describe your tool..."
-                    required
-                ></textarea>
-
-
-                <!-- PICTURE -->
-
-                <label for="tool-picture">
-                    Tool Picture
-                </label>
-
-                <input
-                    type="file"
-                    id="tool-picture"
-                    accept="image/*"
-                    required
-                >
-
-
-                <!-- AVAILABILITY -->
-
-                <label for="start-date">
-                    Available From
-                </label>
-
-                <input
-                    type="date"
-                    id="start-date"
-                    required
-                >
-
-
-                <label for="end-date">
-                    Available Until
-                </label>
-
-                <input
-                    type="date"
-                    id="end-date"
-                    required
-                >
-
-
-                <!-- CONTACT -->
-
-                <label for="contact">
-                    Phone Number or Email
-                </label>
-
-                <input
-                    type="text"
-                    id="contact"
-                    placeholder="Phone number or email"
-                    required
-                >
-
-
-                <!-- SUBMIT -->
-
-                <button type="submit">
-                    Post Tool Listing
-                </button>
+                <button type="submit" id="post-button">Post Tool Listing</button>
 
             </form>
 
@@ -210,21 +100,8 @@
     </footer>
 
 
-    <script>
-
-        function submitListing(event) {
-
-            event.preventDefault();
-
-            alert("Your tool listing has been posted!");
-
-            window.location.href = "listings.html";
-
-        }
-
-    </script>
-
     <script src="js/api.js"></script>
+    <script src="js/post-tool.js"></script>
 </body>
 
 </html>

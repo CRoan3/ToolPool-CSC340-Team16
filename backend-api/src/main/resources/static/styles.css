@@ -967,3 +967,20 @@ LISTINGS
         grid-template-columns: 1fr;
     }
 }
+
+/* My Rentals page */
+.rental-card {
+    background-color: white;
+    border: 1px solid #ccc;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.review-form select,
+.review-form textarea {
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+}

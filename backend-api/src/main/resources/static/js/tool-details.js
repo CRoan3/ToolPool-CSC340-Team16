@@ -6,19 +6,15 @@ const FIELD = {
   name: "name",
   description: "description",
   price: "dailyPrice",
-  location: "location",
   ownerId: "ownerId",
-  listed: "listed",          // boolean. If you use a status string, edit isListed()
+  listed: "available",
   ownerName: "name"          // field on the user object
 };
 
-// Logged-in user: read from localStorage (set by your login page).
-// Fallback so the page still works in a demo: ?userId=1 in the URL.
+// Logged-in user, saved by the login and sign-up pages (js/api.js).
 function getCurrentUserId() {
-  const fromUrl = new URLSearchParams(window.location.search).get("userId");
-  if (fromUrl) localStorage.setItem("userId", fromUrl);
-  const id = localStorage.getItem("userId");
-  return id ? Number(id) : null;
+  const user = ToolPool.getCurrentUser();
+  return user ? user.id : null;
 }
 
 const toolId = new URLSearchParams(window.location.search).get("id");
@@ -88,7 +84,6 @@ function renderTool(tool) {
   $("toolName").textContent = tool[FIELD.name];
   $("toolDescription").textContent = tool[FIELD.description] || "";
   $("toolPrice").textContent = tool[FIELD.price];
-  $("toolLocation").textContent = tool[FIELD.location] || "";
   const listed = isListed(tool);
   $("toolStatus").textContent = listed ? "Listed" : "Unlisted";
   $("toolStatus").className = "badge " + (listed ? "listed" : "unlisted");
@@ -100,7 +95,6 @@ function fillEditForm(tool) {
   $("editName").value = tool[FIELD.name] || "";
   $("editDescription").value = tool[FIELD.description] || "";
   $("editPrice").value = tool[FIELD.price] ?? "";
-  $("editLocation").value = tool[FIELD.location] || "";
 }
 
 // ---------- User story 2: book the tool ----------
@@ -114,8 +108,8 @@ $("bookingForm").addEventListener("submit", async (e) => {
   }
   const startDate = $("startDate").value;
   const endDate = $("endDate").value;
-  if (endDate < startDate) {
-    show(msg, "The end date must be on or after the start date.", "error");
+  if (endDate <= startDate) {
+    show(msg, "The end date must be after the start date.", "error");
     return;
   }
 
@@ -132,7 +126,7 @@ $("bookingForm").addEventListener("submit", async (e) => {
     });
     if (res.status === 201) {
       const rental = await res.json();
-      show(msg, "Booking confirmed! Total price: $" + rental.totalPrice, "success");
+      show(msg, "Booking saved! Total price: $" + rental.totalPrice + ". See it under My Rentals.", "success");
     } else {
       show(msg, await readError(res), "error");
     }
@@ -151,7 +145,6 @@ $("editForm").addEventListener("submit", async (e) => {
   updated[FIELD.name] = $("editName").value.trim();
   updated[FIELD.description] = $("editDescription").value.trim();
   updated[FIELD.price] = Number($("editPrice").value);
-  updated[FIELD.location] = $("editLocation").value.trim();
 
   try {
     const res = await fetch("/api/tools/" + encodeURIComponent(toolId), {
@@ -196,4 +189,21 @@ $("unlistBtn").addEventListener("click", async () => {
   }
 });
 
+// ---------- Reviews for this tool ----------
+async function loadReviews() {
+  if (!toolId) return;
+  try {
+    const reviews = await ToolPool.get("/reviews/tool/" + encodeURIComponent(toolId));
+    $("reviews").innerHTML = reviews.length
+      ? reviews.map(review => `
+          <p><strong>${"&#9733;".repeat(review.rating)}${"&#9734;".repeat(5 - review.rating)}</strong>
+             ${ToolPool.escapeHtml(review.reviewerName)}, ${review.reviewDate}<br>
+             ${ToolPool.escapeHtml(review.comment)}</p>`).join("")
+      : "<p>No reviews yet.</p>";
+  } catch (error) {
+    $("reviews").textContent = "Couldn't load reviews: " + error.message;
+  }
+}
+
 loadPage();
+loadReviews();

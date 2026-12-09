@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToolPool - My Rentals</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1><a href="index.html">ToolPool</a></h1>
+        <nav>
+            <a href="listings.html">Listings</a>
+            <a href="my-tools.html">My Tools</a>
+            <a href="my-rentals.html">My Rentals</a>
+            <a href="admin.html">Admin</a>
+            <a href="login.html" id="auth-link">Login / Sign Up</a>
+        </nav>
+    </header>
+
+    <main class="listings-page">
+        <div class="listings-header">
+            <h2>My Rentals</h2>
+            <p>Mark a tool as returned, then leave a review.</p>
+        </div>
+
+        <div id="message" class="message" hidden></div>
+        <div id="rentals">
+            <p>Loading your rentals...</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>2026 ToolPool</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/my-rentals.js"></script>
+</body>
+</html>
