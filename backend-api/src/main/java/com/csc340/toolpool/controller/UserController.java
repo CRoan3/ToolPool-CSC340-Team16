@@ -7,6 +7,7 @@ import com.csc340.toolpool.dto.UserStatusUpdateRequest;
 import com.csc340.toolpool.dto.UserUpdateRequest;
 import com.csc340.toolpool.entity.User;
 import com.csc340.toolpool.service.AuthService;
+import com.csc340.toolpool.service.ForbiddenException;
 import com.csc340.toolpool.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -75,18 +76,24 @@ public class UserController {
         return UserResponse.from(authService.requireLoggedIn(httpRequest));
     }
 
-    // GET /api/users/{id} (issue #39) -> 200, 404 if the id doesn't exist.
+    // GET /api/users/{id} (issues #39, #65) -> 200, 404 if the id doesn't exist.
+    // Anyone can view a profile, so renters can contact tool owners (Story 7).
     // @PathVariable takes the {id} part of the URL, e.g. /api/users/3 -> id = 3.
     @GetMapping("/{id}")
     public UserResponse getProfile(@PathVariable Long id) {
         return userService.getProfile(id);
     }
 
-    // PUT /api/users/{id} (issue #39) -> 200, 400 if invalid, 404 if missing, 409
-    // if email taken.
+    // PUT /api/users/{id} (issues #39, #65) -> 200, 400 if invalid, 401 if not logged in,
+    // 403 if it's someone else's profile, 404 if missing, 409 if email taken.
+    // Users can only edit their own profile.
     @PutMapping("/{id}")
     public UserResponse updateProfile(@PathVariable Long id,
-            @Valid @RequestBody UserUpdateRequest request) {
+            @Valid @RequestBody UserUpdateRequest request, HttpServletRequest httpRequest) {
+        User me = authService.requireLoggedIn(httpRequest);
+        if (!me.getId().equals(id)) {
+            throw new ForbiddenException("You can only edit your own profile.");
+        }
         return userService.updateProfile(id, request);
     }
 
