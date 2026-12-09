@@ -1,7 +1,7 @@
 **Project Name:** ToolPool  
 **Version:** 1.0  
-**Date:** 2026-12-08  
-**Purpose:** Demonstrate that ToolPool, a peer-to-peer tool rental platform, implements the use cases for each actor and that data is stored in and retrieved from the database.
+**Date:** 2026-12-05  
+
 
 ## Actors
 - Provider P: A ToolPool user who posts a tool for others to rent (P1).
@@ -10,7 +10,6 @@
 - SysAdmin A: Monitors users and reports (A1).
 
 ## Use Cases
-Run the use cases in order. Later steps use data created by earlier ones.
 
 #### 1. Provider: US‑PROV‑001 — Register & manage profile
 1. Provider P1 creates an account with name, email, phone number, location and password.
