@@ -869,3 +869,45 @@ LISTINGS
 [hidden] {
     display: none !important;
 }
+
+/* =========================
+   PROFILE PAGE (profile.html, issue #65)
+========================== */
+
+.profile-container {
+    margin: 50px auto;
+}
+
+/* Label on the left, value on the right */
+.profile-details {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 10px 15px;
+    margin: 20px 0 0;
+}
+
+.profile-details dt {
+    font-weight: bold;
+    color: #555;
+}
+
+.profile-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-container form button {
+    width: 100%;
+}
+
+/* Cancel: outlined instead of filled, so Save stands out */
+.secondary-button {
+    margin-top: 10px;
+    background-color: white;
+    color: #333;
+    border: 1px solid #333;
+}
+
+.secondary-button:hover {
+    background-color: #f0f0f0;
+}

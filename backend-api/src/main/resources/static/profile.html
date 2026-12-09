@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile | ToolPool</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <header>
+      <h1>
+            <a href="index.html">ToolPool</a>
+        </h1>
+
+      <nav>
+            <a href="listings.html">Listings</a>
+            <a href="admin.html">Admin</a>
+            <a href="login.html" id="auth-link">Login / Sign Up</a>
+        </nav>
+    </header>
+
+    <main>
+      <!-- Story 7 (issue #65). profile.html?id=3 shows user 3; profile.html shows your own profile.
+           Filled in by js/profile.js from GET /api/users/{id}. -->
+      <section class="signup-container profile-container">
+        <h2 id="profile-heading">Profile</h2>
+
+        <!-- Errors (unknown id, not logged in) and save results -->
+        <p id="profile-message" class="message" hidden></p>
+
+        <dl id="profile-details" class="profile-details" hidden>
+          <dt>Name</dt>
+          <dd id="profile-name"></dd>
+
+          <dt>Email</dt>
+          <dd id="profile-email"></dd>
+
+          <dt>Phone</dt>
+          <dd id="profile-phone"></dd>
+
+          <dt>Location</dt>
+          <dd id="profile-location"></dd>
+
+          <dt>Member since</dt>
+          <dd id="profile-since"></dd>
+        </dl>
+
+        <!-- Only shown on your own profile -->
+        <button type="button" id="edit-button" hidden>Edit Profile</button>
+
+        <form id="profile-form" novalidate hidden>
+          <label for="name">Name</label>
+          <input type="text" id="name" maxlength="100" autocomplete="name" required />
+
+          <label for="email">Email</label>
+          <input type="email" id="email" maxlength="254" autocomplete="email" required />
+
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" maxlength="20" autocomplete="tel" />
+
+          <label for="location">Location</label>
+          <input type="text" id="location" maxlength="100" placeholder="e.g. Greensboro, NC" />
+
+          <button type="submit" id="save-button">Save Changes</button>
+          <button type="button" id="cancel-button" class="secondary-button">Cancel</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 ToolPool</p>
+    </footer>
+      <script src="js/api.js"></script>
+      <script src="js/profile.js"></script>
+</body>
+</html>

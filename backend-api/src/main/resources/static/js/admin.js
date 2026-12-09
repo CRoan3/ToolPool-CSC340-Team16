@@ -115,7 +115,7 @@ function renderReportedUsers() {
 
         return `
             <tr>
-                <td>${ToolPool.escapeHtml(name)}</td>
+                <td>${user ? profileLink(userId, name) : ToolPool.escapeHtml(name)}</td>
                 <td>${userReports.length}</td>
                 <td>${reasons}</td>
                 <td>${statusLabel(user)}</td>
@@ -138,7 +138,7 @@ function renderAllUsers() {
     allUsersBody.innerHTML = users.map(user => `
         <tr>
             <td>${user.id}</td>
-            <td>${ToolPool.escapeHtml(user.name)}</td>
+            <td>${profileLink(user.id, user.name)}</td>
             <td>${ToolPool.escapeHtml(user.email)}</td>
             <td>${ToolPool.escapeHtml(user.location || "—")}</td>
             <td>${statusLabel(user)}${user.role === "ADMIN" ? " (admin)" : ""}</td>
@@ -155,6 +155,11 @@ function actionButtons(user) {
     }
     return `${banButton(user)}
             <button class="remove-button" data-action="remove" data-user-id="${user.id}">Remove</button>`;
+}
+
+// A user's name linking to their profile page (issue #65).
+function profileLink(userId, name) {
+    return `<a href="profile.html?id=${userId}">${ToolPool.escapeHtml(name)}</a>`;
 }
 
 // "Active" / "Banned", or "Removed" if the user no longer exists.

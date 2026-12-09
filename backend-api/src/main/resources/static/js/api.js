@@ -152,6 +152,7 @@ const ToolPool = {
 
     // Updates the nav for whoever is logged in:
     //   - "Login / Sign Up" becomes "Log Out (Name)", which ends the server session
+    //   - a "My Profile" link appears for logged-in users
     //   - the Admin link is only shown to admins
     renderNav() {
         const user = ToolPool.getCurrentUser();
@@ -165,6 +166,18 @@ const ToolPool = {
         if (!authLink) {
             return;
         }
+
+        // Added here (not in each page's HTML) so every page gets it automatically.
+        let profileLink = document.getElementById("profile-link");
+        if (!profileLink) {
+            profileLink = document.createElement("a");
+            profileLink.id = "profile-link";
+            profileLink.href = "profile.html";
+            profileLink.textContent = "My Profile";
+            authLink.before(profileLink);
+        }
+        profileLink.hidden = !user;
+
         if (user) {
             authLink.textContent = "Log Out (" + user.name + ")";
             authLink.href = "index.html";
