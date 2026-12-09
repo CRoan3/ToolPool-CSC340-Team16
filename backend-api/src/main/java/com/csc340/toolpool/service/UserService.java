@@ -111,16 +111,25 @@ public class UserService {
     }
 
     // Admin (issue #40): ban or unban a user. 400 if the status is invalid, 404 if missing.
-    public UserResponse updateAccountStatus(Long id, UserStatusUpdateRequest request) {
+    // adminId is the admin doing it: an admin can't ban their own account (they'd lock themselves out).
+    public UserResponse updateAccountStatus(Long id, UserStatusUpdateRequest request, Long adminId) {
         User user = findUser(id);
-        user.setAccountStatus(validAccountStatus(request.accountStatus()));
+        String status = validAccountStatus(request.accountStatus());
+        if (id.equals(adminId) && "BANNED".equals(status)) {
+            throw new BadRequestException("You can't ban your own account.");
+        }
+        user.setAccountStatus(status);
         return UserResponse.from(userRepository.save(user));
     }
 
-    // Admin (issue #40): permanently remove a user. 404 if missing.
+    // Admin (issue #40): permanently remove a user. 404 if missing, 400 if it's the admin's own account.
     // 409 if the user is still linked to other records; the admin should ban them instead.
-    public void deleteUser(Long id) {
+    public void deleteUser(Long id, Long adminId) {
         User user = findUser(id);
+
+        if (id.equals(adminId)) {
+            throw new BadRequestException("You can't remove your own account.");
+        }
 
         if (reportRepository.existsByReporterIdOrReportedUserId(id, id)) {
             throw new ConflictException("User " + id + " has reports. Ban the user instead.");
