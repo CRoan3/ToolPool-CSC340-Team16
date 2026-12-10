@@ -3,6 +3,18 @@ function createToolCard(tool, compact = false) {
     const card = document.createElement("article");
     card.className = compact ? "tool-card" : "listing-card";
 
+    const imageArea = document.createElement("div");
+    imageArea.className = compact ? "tool-card-image" : "listing-image";
+    const image = document.createElement("img");
+    image.src = tool.imageUrl || ToolPool.imageFor(tool);
+    image.alt = (tool.name || "Tool") + " photo";
+    image.onerror = () => {
+        image.onerror = null;
+        image.src = ToolPool.imageFor(tool);
+    };
+    imageArea.append(image);
+    card.append(imageArea);
+
     const content = document.createElement("div");
     content.className = compact ? "tool-card-info" : "listing-info";
 
