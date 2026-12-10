@@ -1196,11 +1196,14 @@ button:disabled {
     cursor: not-allowed;
 }
 
-.remove-button {
+/* Red for actions against a user: Remove (admin) and Report User (profile page) */
+.remove-button,
+.report-button {
     background-color: var(--danger);
 }
 
-.remove-button:hover {
+.remove-button:hover,
+.report-button:hover {
     background-color: var(--danger-dark);
 }
 
