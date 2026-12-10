@@ -12,7 +12,8 @@ public record ToolResponse(
         BigDecimal dailyPrice,
         BigDecimal depositAmount,
         Boolean available,
-        Long ownerId
+        Long ownerId,
+        String imageUrl
 ) {
     public static ToolResponse from(Tool tool) {
         return new ToolResponse(
@@ -23,7 +24,8 @@ public record ToolResponse(
                 tool.getDailyPrice(),
                 tool.getDepositAmount(),
                 tool.getAvailable(),
-                tool.getOwner().getId()
+                tool.getOwner().getId(),
+                tool.getImageUrl()
         );
     }
 }

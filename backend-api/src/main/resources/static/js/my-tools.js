@@ -40,6 +40,10 @@ async function loadMyTools() {
 
         toolsContainer.innerHTML = tools.map(tool => `
             <article class="listing-card my-tool-card">
+                <div class="my-tool-image">
+                    <img src="${escapeHtml(tool.imageUrl || ToolPool.imageFor(tool))}"
+                        alt="${escapeHtml(tool.name)} photo">
+                </div>
                 <div class="listing-info">
                     <h3>${escapeHtml(tool.name)}</h3>
                     <p class="category">${escapeHtml(tool.category || "Uncategorized")}</p>

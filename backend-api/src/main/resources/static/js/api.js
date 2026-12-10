@@ -19,8 +19,13 @@ const ToolPool = {
     async request(method, path, body) {
         const options = { method, headers: {} };
         if (body !== undefined) {
-            options.headers["Content-Type"] = "application/json";
-            options.body = JSON.stringify(body);
+            if (typeof FormData !== "undefined" && body instanceof FormData) {
+                // Let the browser set the multipart boundary for file uploads.
+                options.body = body;
+            } else {
+                options.headers["Content-Type"] = "application/json";
+                options.body = JSON.stringify(body);
+            }
         }
 
         let response;

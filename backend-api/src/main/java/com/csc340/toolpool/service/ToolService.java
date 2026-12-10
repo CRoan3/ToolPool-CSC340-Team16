@@ -64,6 +64,17 @@ public class ToolService {
         return ToolResponse.from(tool);
     }
 
+    // Save a photo URL only for the owner of the tool.
+    public ToolResponse setImageUrl(Long id, Long ownerId, String imageUrl) {
+        Tool tool = toolRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Tool " + id + " was not found."));
+        if (!tool.getOwner().getId().equals(ownerId)) {
+            throw new ForbiddenException("Only the tool owner can upload its photo.");
+        }
+        tool.setImageUrl(imageUrl);
+        return ToolResponse.from(toolRepository.save(tool));
+    }
+
     // edit tool details 
     public ToolResponse updateTool(Long id, ToolUpdateRequest request) {
         Tool tool = toolRepository.findById(id)
