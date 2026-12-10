@@ -1040,3 +1040,247 @@ LISTINGS
     font-family: Arial, sans-serif;
     font-size: 15px;
 }
+
+/* Login page: center the card on the page (the sign-up page keeps its side-by-side layout) */
+.login-container {
+    margin: 60px auto;
+}
+
+/* =====================================================================
+   THEME (final polish)
+   Overrides the base styles above to give the whole site one look:
+   a blue accent color, a cleaner font, rounded cards with soft shadows,
+   and hover/focus feedback. To go back to the original look, delete
+   everything from this comment to the end of the file.
+===================================================================== */
+
+:root {
+    --accent: #2563eb;          /* blue */
+    --accent-dark: #1d4ed8;     /* hover */
+    --accent-light: #eff6ff;    /* nav hover, subtle highlights */
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --page-bg: #f5f7fb;
+    --danger: #dc2626;
+    --danger-dark: #b91c1c;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.05);
+    --shadow-hover: 0 4px 10px rgba(15, 23, 42, 0.08), 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+/* System font: looks native on each OS and needs no download (works offline) */
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--page-bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+h1, h2, h3 {
+    letter-spacing: -0.01em;
+}
+
+/* ----- Header and nav ----- */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+header h1 a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+nav a {
+    margin-left: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    font-weight: 500;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+nav a:hover {
+    text-decoration: none;
+    background-color: var(--accent-light);
+    color: var(--accent);
+}
+
+/* Same order on every page: page links first, then My Profile, then Login / Log Out last */
+#profile-link {
+    order: 98;
+}
+
+#auth-link {
+    order: 99;
+    margin-left: 6px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+}
+
+#auth-link:hover {
+    background-color: var(--accent);
+    color: white;
+}
+
+/* ----- Links inside the page ----- */
+
+main a {
+    color: var(--accent);
+}
+
+/* ----- Buttons ----- */
+
+button,
+.listing-button,
+.contact-owner-button,
+.view-button {
+    background-color: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+button:hover,
+.listing-button:hover,
+.contact-owner-button:hover,
+.view-button:hover {
+    background-color: var(--accent-dark);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.remove-button {
+    background-color: var(--danger);
+}
+
+.remove-button:hover {
+    background-color: var(--danger-dark);
+}
+
+/* Outlined buttons for secondary actions (Cancel, and Sign Up on the login page) */
+.secondary-button,
+.login-container > button[type="button"] {
+    background-color: white;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+}
+
+.secondary-button:hover,
+.login-container > button[type="button"]:hover {
+    background-color: var(--accent-light);
+}
+
+/* Login page: Sign Up as wide as the Login button above it */
+.login-container > button[type="button"] {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* ----- Cards and panels ----- */
+
+.tool-card,
+.listing-card,
+.signup-container,
+.stat-card,
+.reported-users,
+.post-listing-container,
+.rental-card,
+.full-reviews {
+    background-color: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+/* Tool cards lift slightly on hover */
+.tool-card,
+.listing-card {
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.tool-card:hover,
+.listing-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.stat-card h3 {
+    color: var(--accent);
+    font-size: 32px;
+}
+
+.stat-card p {
+    color: var(--muted);
+}
+
+/* ----- Form fields ----- */
+
+input,
+select,
+textarea {
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* ----- Tables (admin dashboard) ----- */
+
+th {
+    background-color: #f9fafb;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+th,
+td {
+    border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover {
+    background-color: #f9fafb;
+}
+
+/* ----- Messages and footer ----- */
+
+.message {
+    border-radius: 8px;
+}
+
+footer {
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+}
