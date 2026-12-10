@@ -35,13 +35,10 @@ ToolPool is a platform that allows users to rent and lend tools within their com
 6. Edit or remove owned tool listings
 7. Rent tools from other users
 8. Set availability for owned tools
-9. Make payments for rentals
 10. Receive payments for rented-out tools
 11. View rental history
-12. View other user profiles
 13. Leave reviews after completed rentals
 14. Message users
-15. Change user area
 
 ### 2. System Administrator
 
