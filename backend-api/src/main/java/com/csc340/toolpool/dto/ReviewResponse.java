@@ -8,6 +8,7 @@ public record ReviewResponse(
     Long id,
     Long rentalId,
     Long reviewerId,
+    String reviewerName,
     Integer rating,
     String comment,
     LocalDate reviewDate
@@ -17,6 +18,7 @@ public record ReviewResponse(
             review.getId(),
             review.getRental().getId(),
             review.getReviewer().getId(),
+            review.getReviewer().getName(),
             review.getRating(),
             review.getComment(),
             review.getReviewDate()

@@ -145,6 +145,15 @@ const ToolPool = {
             .replaceAll("'", "&#39;");
     },
 
+    // Picks a picture for a tool from the images we have, based on its name or category.
+    imageFor(tool) {
+        const text = ((tool.name || "") + " " + (tool.category || "")).toLowerCase();
+        if (text.includes("drill")) return "images/powerdrill.jpg";
+        if (text.includes("wash")) return "images/powerwasher.jpg";
+        if (text.includes("saw")) return "images/powersaw.jpg";
+        return "images/testtool_.jpg";
+    },
+
     // Formats a number as dollars, e.g. 25 -> "$25.00".
     formatMoney(amount) {
         return "$" + Number(amount ?? 0).toFixed(2);

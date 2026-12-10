@@ -1,240 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <title>ToolPool - Power Drill</title>
-
-    <link rel="stylesheet" href="styles.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool Details - Tool Pool</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 30px auto; padding: 0 15px; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 15px; margin-bottom: 20px; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+    button { margin-top: 12px; padding: 8px 14px; cursor: pointer; }
+    .message { padding: 10px; border-radius: 6px; margin: 10px 0; display: none; }
+    .error { background: #fde2e2; color: #a00; display: block; }
+    .success { background: #e2f5e2; color: #060; display: block; }
+    .hidden { display: none; }
+    .badge { padding: 2px 8px; border-radius: 10px; font-size: 0.85em; }
+    .listed { background: #e2f5e2; }
+    .unlisted { background: #eee; }
+  </style>
 </head>
-
 <body>
-
-
-    <!-- =========================
-         HEADER
-    ========================== -->
-
-    <header>
-
-        <h1>
-            <a href="index.html">ToolPool</a>
-        </h1>
-
-        <nav>
-            <a href="listings.html">Listings</a>
-            <a href="admin.html">Admin</a>
-            <a href="login.html" id="auth-link">Login / Sign Up</a>
-        </nav>
-
-    </header>
-
-
-    <!-- =========================
-         TOOL DETAILS
-    ========================== -->
-
-    <main class="tool-details-page">
-
-        <div class="tool-details-container">
-
-
-            <!-- =========================
-                 TOOL IMAGE
-            ========================== -->
-
-            <div class="tool-details-image">
-
-                <img
-                    src="images/powerdrill.jpg"
-                    alt="Power Drill"
-                >
-
-            </div>
-
-
-            <!-- =========================
-                 TOOL INFORMATION
-            ========================== -->
-
-            <div class="tool-details-info">
-
-                <h2>Power Drill</h2>
-
-                <p class="details-category">
-                    Power Tool
-                </p>
-
-
-                <!-- Rating -->
-
-                <div class="details-rating">
-
-
-                    <strong>
-                        4.9 / 5
-                    </strong>
-
-                    <p>
-                        24 Reviews
-                    </p>
-
-                </div>
-
-
-                <!-- Description -->
-
-                <h3>Description</h3>
-
-                <p>
-                    This cordless power drill is available for
-                    home improvement projects, furniture assembly,
-                    repairs, and other household projects.
-                </p>
-
-                <p>
-                    The drill is fully functional and comes with
-                    drill bits.
-                </p>
-
-
-                <!-- Availability -->
-
-                <div class="details-box">
-
-                    <h3>Availability</h3>
-
-                    <p>
-                        <strong>Available From:</strong>
-                        September 25, 2026
-                    </p>
-
-                    <p>
-                        <strong>Available Until:</strong>
-                        October 5, 2026
-                    </p>
-
-                </div>
-
-
-                <!-- Owner -->
-
-                <div class="details-box">
-
-                    <h3>Tool Owner</h3>
-
-                    <p>
-                        <strong>Name:</strong>
-                        Marcus Johnson
-                    </p>
-
-                    <p>
-                        <strong>Location:</strong>
-                        Greensboro, NC
-                    </p>
-
-                    <p>
-                        <strong>Phone:</strong>
-                        (111) 555-1234
-                    </p>
-
-                </div>
-
-
-                <!-- Contact -->
-
-                <button
-                    class="contact-owner-button"
-                >
-                    Contact Owner / Book Tool
-                </button>
-
-
-            </div>
-
-        </div>
-
-
-        <!-- =========================
-             REVIEWS
-        ========================== -->
-
-        <section class="full-reviews">
-
-            <h2>Reviews</h2>
-
-
-            <!-- Overall rating -->
-
-            <div class="overall-rating">
-
-                <strong>4.9 out of 5</strong>
-
-                <p>
-                    Based on 24 reviews
-                </p>
-
-            </div>
-
-
-            <!-- Review 1 -->
-
-            <div class="review-card">
-
-                <div class="review-header">
-
-                    <span>
-                        Sarah M.
-                    </span>
-
-                </div>
-
-                <p>
-                    The drill worked perfectly for my home
-                    improvement project. The owner was very
-                    helpful and made the rental process easy.
-                </p>
-
-            </div>
-
-
-
-        </section>
-
-
-        <!-- =========================
-             BACK TO LISTINGS
-        ========================== -->
-
-        <div class="back-to-listings">
-
-            <a href="listings.html">
-                Back to Listings
-            </a>
-
-        </div>
-
-    </main>
-
-
-    <!-- =========================
-         FOOTER
-    ========================== -->
-
-    <footer>
-
-        <p>
-            2026 ToolPool
-        </p>
-
-
-    </footer>
-
-
-    <script src="js/api.js"></script>
+  <p><a href="listings.html">&larr; Back to listings</a> | <a href="my-rentals.html">My Rentals</a></p>
+  <div id="pageMessage" class="message"></div>
+
+  <!-- Tool + owner details (loaded from API) -->
+  <div id="toolCard" class="card hidden">
+    <h1 id="toolName"></h1>
+    <span id="toolStatus" class="badge"></span>
+    <p id="toolDescription"></p>
+    <p><strong>Price per day:</strong> $<span id="toolPrice"></span></p>
+    <p><strong>Owner:</strong> <span id="ownerName"></span></p>
+  </div>
+
+  <!-- User story 2: booking form (renters) -->
+  <div id="bookingCard" class="card hidden">
+    <h2>Book this tool</h2>
+    <form id="bookingForm">
+      <label for="startDate">Start date</label>
+      <input type="date" id="startDate" required>
+      <label for="endDate">End date</label>
+      <input type="date" id="endDate" required>
+      <button type="submit">Book now</button>
+    </form>
+    <div id="bookingMessage" class="message"></div>
+  </div>
+
+  <!-- User story 3: owner view (edit + unlist) -->
+  <div id="ownerCard" class="card hidden">
+    <h2>Manage your listing</h2>
+    <form id="editForm">
+      <label for="editName">Name</label>
+      <input type="text" id="editName" required>
+      <label for="editDescription">Description</label>
+      <textarea id="editDescription" rows="3"></textarea>
+      <label for="editPrice">Price per day</label>
+      <input type="number" id="editPrice" min="0" step="0.01" required>
+      <button type="submit">Save changes</button>
+    </form>
+    <button id="unlistBtn" type="button">Unlist this tool</button>
+    <div id="ownerMessage" class="message"></div>
+  </div>
+
+  <div class="card">
+    <h2>Reviews</h2>
+    <div id="reviews"><p>Loading reviews...</p></div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/tool-details.js"></script>
 </body>
+
 
 </html>
