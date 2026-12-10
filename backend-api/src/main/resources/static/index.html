@@ -117,93 +117,8 @@
 
 
 
-<div class="tool-list">
-
-
-    <!-- TOOL CARD 1 -->
-
-    <div class="tool-card">
-
-        <img
-            src="images/powerdrill.jpg"
-            alt="Power Drill"
-            width="100%"
-            height="150"
-        >
-
-        <h4>Cordless Drill</h4>
-
-        <p>
-           4.9/5
-        </p>
-
-        <p>
-            24 reviews
-        </p>
-
-        <button onclick="window.location.href='tool-details.html'">
-            View Tool
-        </button>
-
-    </div>
-
-
-    
-
-    <div class="tool-card">
-
-        <img
-            src="images/powerwasher.jpg"
-            alt="Pressure Washer"
-            width="100%"
-            height="150"
-        >
-
-        <h4>Pressure Washer</h4>
-
-        <p>
-            4.7/5
-        </p>
-
-        <p>
-            18 reviews
-        </p>
-
-        <button onclick="window.location.href='tool-details.html'">
-            View Tool
-        </button>
-
-    </div>
-
-
-    
-
-    <div class="tool-card">
-
-        <img
-            src="images/powersaw.jpg"
-            alt="Saw"
-            width="100%"
-            height="150"
-        >
-
-        <h4>Power Saw</h4>
-
-        <p>
-            5/5
-        </p>
-
-        <p>
-            12 reviews
-        </p>
-
-        <button onclick="window.location.href='tool-details.html'">
-            View Tool
-        </button>
-
-    </div>
-
-</div>
+<p id="home-tools-message" class="message info" role="status" hidden></p>
+<div class="tool-list" id="home-tool-list"></div>
 
         </section>
 
@@ -256,6 +171,7 @@
     </footer>
 
     <script src="js/api.js"></script>
+    <script src="js/listings.js"></script>
 </body>
 
 </html>
