@@ -950,6 +950,33 @@ LISTINGS
 .secondary-button:hover {
     background-color: #f0f0f0;
 }
+
+/* Report User (Story 6): red like the admin Remove button, since it flags a problem */
+.report-button {
+    width: 100%;
+    background-color: #a83232;
+}
+
+.report-button:hover {
+    background-color: #c04545;
+}
+
+.report-form {
+    margin-top: 20px;
+}
+
+.report-form textarea {
+    padding: 10px;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    resize: vertical;
+}
+
+.report-login {
+    margin: 20px 0 0;
+}
 /* My Tools page */
 .my-tool-card {
     min-height: auto;

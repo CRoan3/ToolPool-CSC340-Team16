@@ -1,6 +1,7 @@
 // Profile page (issue #65, Story 7): view a user's profile, and edit your own.
 //   GET /api/users/{id}  - anyone can view (so renters can contact tool owners)
 //   PUT /api/users/{id}  - only the logged-in user, on their own profile (the API answers 403 otherwise)
+//   POST /api/users/{id}/reports - Story 6: a logged-in user reports someone else to the admins
 // profile.html?id=3 shows user 3; profile.html with no id shows your own profile.
 
 const profileMessage = document.getElementById("profile-message");
@@ -8,6 +9,11 @@ const profileDetails = document.getElementById("profile-details");
 const profileForm = document.getElementById("profile-form");
 const editButton = document.getElementById("edit-button");
 const saveButton = document.getElementById("save-button");
+
+const reportButton = document.getElementById("report-button");
+const reportForm = document.getElementById("report-form");
+const reportLogin = document.getElementById("report-login");
+const reportSubmit = document.getElementById("report-submit");
 
 // The profile currently shown, kept so the edit form can be filled from it.
 let profile = null;
@@ -65,10 +71,28 @@ function showProfile() {
     profileDetails.hidden = false;
     profileForm.hidden = true;
     editButton.hidden = !isMine;
+    showReportControls();
 
     if (profile.accountStatus === "BANNED") {
         ToolPool.showMessage(profileMessage, "This account has been banned.", "info");
     }
+}
+
+// On someone else's profile: "Report User" if logged in, otherwise a link to log in.
+// Never shown on your own profile (the API refuses self-reports anyway).
+function showReportControls() {
+    const loggedIn = ToolPool.getCurrentUser() !== null;
+    const someoneElse = profile !== null && !isOwnProfile();
+
+    reportButton.hidden = !(loggedIn && someoneElse);
+    reportLogin.hidden = !(!loggedIn && someoneElse);
+    reportForm.hidden = true;
+}
+
+function hideReportControls() {
+    reportButton.hidden = true;
+    reportLogin.hidden = true;
+    reportForm.hidden = true;
 }
 
 function isOwnProfile() {
@@ -82,6 +106,7 @@ function showProblem(html) {
     profileDetails.hidden = true;
     profileForm.hidden = true;
     editButton.hidden = true;
+    hideReportControls();
     profileMessage.className = "message error";
     profileMessage.innerHTML = html;
     profileMessage.hidden = false;
@@ -146,6 +171,61 @@ profileForm.addEventListener("submit", async (event) => {
     } finally {
         saveButton.disabled = false;
         saveButton.textContent = "Save Changes";
+    }
+});
+
+// ----- Reporting another user (Story 6) -----
+
+reportButton.addEventListener("click", () => {
+    document.getElementById("report-reason").value = "";
+    ToolPool.hideMessage(profileMessage);
+    reportButton.hidden = true;
+    reportForm.hidden = false;
+    document.getElementById("report-reason").focus();
+});
+
+document.getElementById("report-cancel").addEventListener("click", () => {
+    showReportControls();
+});
+
+reportForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const reason = document.getElementById("report-reason").value.trim();
+    if (!reason) {
+        ToolPool.showMessage(profileMessage, "Please describe why you're reporting this user.", "error");
+        return;
+    }
+
+    const me = ToolPool.getCurrentUser();
+    if (!me) {
+        // Logged out in another tab since the page loaded.
+        showReportControls();
+        return;
+    }
+
+    reportSubmit.disabled = true;
+    reportSubmit.textContent = "Sending...";
+
+    try {
+        // Matches ReportRequest. The API checks reporterId is the logged-in user (403 otherwise).
+        await ToolPool.post(`/users/${profile.id}/reports`, { reporterId: me.id, reason });
+
+        // Done: hide the form, and don't offer the button again until the page is reloaded.
+        hideReportControls();
+        ToolPool.showMessage(profileMessage,
+            `Thanks. Your report about ${profile.name} was sent to the ToolPool admins.`, "success");
+    } catch (error) {
+        if (error.status === 401 || error.status === 403) {
+            // Session ended or the account was banned: show the nav as logged out.
+            await ToolPool.syncCurrentUser();
+            ToolPool.renderNav();
+        }
+        // e.g. 400 "reason: size must be between 0 and 500", 401 "Please log in to continue."
+        ToolPool.showMessage(profileMessage, error.message, "error");
+    } finally {
+        reportSubmit.disabled = false;
+        reportSubmit.textContent = "Submit Report";
     }
 });
 
