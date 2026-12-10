@@ -65,6 +65,23 @@
           <button type="submit" id="save-button">Save Changes</button>
           <button type="button" id="cancel-button" class="secondary-button">Cancel</button>
         </form>
+
+        <!-- Story 6: report this user to the admins. Only shown on someone else's profile.
+             Sent to POST /api/users/{id}/reports; admins see it on the Admin Dashboard. -->
+        <p id="report-login" class="report-login" hidden>
+          <a href="login.html">Log in</a> to report this user.
+        </p>
+
+        <button type="button" id="report-button" class="report-button" hidden>Report User</button>
+
+        <form id="report-form" class="report-form" novalidate hidden>
+          <label for="report-reason">Why are you reporting this user?</label>
+          <textarea id="report-reason" rows="4" maxlength="500" required
+            placeholder="e.g. Listed a tool they don't own, or asked for payment outside ToolPool"></textarea>
+
+          <button type="submit" id="report-submit" class="report-button">Submit Report</button>
+          <button type="button" id="report-cancel" class="secondary-button">Cancel</button>
+        </form>
       </section>
     </main>
 
