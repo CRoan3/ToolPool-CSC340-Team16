@@ -61,11 +61,17 @@ async function loadPage() {
     currentTool = await toolRes.json();
     renderTool(currentTool);
 
-    // Owner details
+    // Owner details: the name links to the owner's profile page (profile.html?id=...),
+    // where renters can see their contact info or report them.
     const ownerRes = await fetch("/api/users/" + currentTool[FIELD.ownerId]);
-    $("ownerName").textContent = ownerRes.ok
-      ? (await ownerRes.json())[FIELD.ownerName]
-      : "Unknown owner";
+    if (ownerRes.ok) {
+      const ownerLink = document.createElement("a");
+      ownerLink.href = "profile.html?id=" + encodeURIComponent(currentTool[FIELD.ownerId]);
+      ownerLink.textContent = (await ownerRes.json())[FIELD.ownerName];
+      $("ownerName").replaceChildren(ownerLink);
+    } else {
+      $("ownerName").textContent = "Unknown owner";
+    }
 
     // Decide which section to show
     const isOwner = currentUserId !== null && currentUserId === currentTool[FIELD.ownerId];

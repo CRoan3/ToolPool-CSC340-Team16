@@ -3,7 +3,9 @@ package com.csc340.toolpool.controller;
 import com.csc340.toolpool.dto.ReportRequest;
 import com.csc340.toolpool.dto.ReportResponse;
 import com.csc340.toolpool.dto.ReportStatusUpdateRequest;
+import com.csc340.toolpool.entity.User;
 import com.csc340.toolpool.service.AuthService;
+import com.csc340.toolpool.service.ForbiddenException;
 import com.csc340.toolpool.service.ReportService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -34,10 +36,16 @@ public class ReportController {
         this.authService = authService;
     }
 
-    // POST /api/users/{id}/reports -> 201, 400 if reason blank or self-report, 404 if a user is missing.
+    // POST /api/users/{id}/reports -> 201, 400 if reason blank or self-report, 401 if not logged in,
+    // 403 if reporterId isn't the logged-in user, 404 if a user is missing.
+    // Users report from another user's profile page, and can only file reports as themselves.
     @PostMapping("/users/{id}/reports")
     public ResponseEntity<ReportResponse> createReport(@PathVariable Long id,
-            @Valid @RequestBody ReportRequest request) {
+            @Valid @RequestBody ReportRequest request, HttpServletRequest httpRequest) {
+        User me = authService.requireLoggedIn(httpRequest);
+        if (!me.getId().equals(request.reporterId())) {
+            throw new ForbiddenException("You can only file reports as yourself.");
+        }
         ReportResponse report = reportService.createReport(id, request);
         return ResponseEntity.created(URI.create("/api/reports/" + report.id())).body(report);
     }
